@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MHRS - Admin Paneli</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            padding: 48px 0 0;
+            box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+            background-color: #f8f9fa;
+        }
+        .sidebar-sticky {
+            position: relative;
+            top: 0;
+            height: calc(100vh - 48px);
+            padding-top: .5rem;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        .navbar {
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+        }
+        .nav-link {
+            color: #333;
+            padding: 0.5rem 1rem;
+        }
+        .nav-link:hover {
+            background-color: #e9ecef;
+        }
+        .nav-link.active {
+            color: #007bff;
+            background-color: #e9ecef;
+        }
+        .content {
+            margin-left: 240px;
+            padding: 20px;
+        }
+        .card {
+            margin-bottom: 20px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">MHRS Admin Paneli</a>
+            <div class="d-flex">
+                <a href="{{ url_for('cikis') }}" class="btn btn-outline-light">Çıkış</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar">
+                <div class="sidebar-sticky">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#dashboard" data-bs-toggle="tab">
+                                <i class="bi bi-speedometer2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#doktorlar" data-bs-toggle="tab">
+                                <i class="bi bi-person-badge"></i> Doktorlar
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#hastaneler" data-bs-toggle="tab">
+                                <i class="bi bi-hospital"></i> Hastaneler
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#bolumler" data-bs-toggle="tab">
+                                <i class="bi bi-list-check"></i> Bölümler
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#randevular" data-bs-toggle="tab">
+                                <i class="bi bi-calendar-check"></i> Randevular
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#hastalar" data-bs-toggle="tab">
+                                <i class="bi bi-people"></i> Hastalar
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <main class="content">
+                <div class="tab-content">
+                    <!-- Dashboard -->
+                    <div class="tab-pane fade show active" id="dashboard">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="card text-white bg-primary">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Toplam Doktor</h5>
+                                        <h2>{{ doktor_sayisi }}</h2>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-white bg-success">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Toplam Hasta</h5>
+                                        <h2>{{ hasta_sayisi }}</h2>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-white bg-info">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Bugünkü Randevu</h5>
+                                        <h2>{{ bugun_randevu_sayisi }}</h2>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card text-white bg-warning">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Toplam Hastane</h5>
+                                        <h2>{{ hastane_sayisi }}</h2>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Doktorlar -->
+                    <div class="tab-pane fade" id="doktorlar">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Doktorlar</h5>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#doktorEkleModal">
+                                    <i class="bi bi-plus"></i> Yeni Doktor
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Ad Soyad</th>
+                                            <th>Bölüm</th>
+                                            <th>Hastane</th>
+                                            <th>İşlemler</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="doktorlarTablosu">
+                                        {% for doktor in doktorlar %}
+                                        <tr>
+                                            <td>{{ doktor.id }}</td>
+                                            <td>{{ doktor.ad }} {{ doktor.soyad }}</td>
+                                            <td>{{ doktor.bolum }}</td>
+                                            <td>{{ doktor.hastane }}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-warning" onclick="doktorDuzenle({{ doktor.id }})">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-danger" onclick="doktorSil({{ doktor.id }})">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hastaneler -->
+                    <div class="tab-pane fade" id="hastaneler">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Hastaneler</h5>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#hastaneEkleModal">
+                                    <i class="bi bi-plus"></i> Yeni Hastane
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Hastane Adı</th>
+                                            <th>Şehir</th>
+                                            <th>İşlemler</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="hastanelerTablosu">
+                                        {% for hastane in hastaneler %}
+                                        <tr>
+                                            <td>{{ hastane.id }}</td>
+                                            <td>{{ hastane.ad }}</td>
+                                            <td>{{ hastane.sehir }}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-warning" onclick="hastaneDuzenle({{ hastane.id }})">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-danger" onclick="hastaneSil({{ hastane.id }})">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Diğer tablar benzer şekilde... -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modallar -->
+    <!-- Doktor Ekleme Modal -->
+    <div class="modal fade" id="doktorEkleModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Yeni Doktor Ekle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="doktorEkleForm">
+                        <div class="mb-3">
+                            <label class="form-label">Ad</label>
+                            <input type="text" class="form-control" name="ad" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Soyad</label>
+                            <input type="text" class="form-control" name="soyad" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Hastane</label>
+                            <select class="form-select" name="hastane_id" required>
+                                {% for hastane in hastaneler %}
+                                <option value="{{ hastane.id }}">{{ hastane.ad }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Bölüm</label>
+                            <select class="form-select" name="bolum_id" required>
+                                {% for bolum in bolumler %}
+                                <option value="{{ bolum.id }}">{{ bolum.ad }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary" onclick="doktorEkle()">Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Admin paneli işlevleri
+        function doktorEkle() {
+            const form = document.getElementById('doktorEkleForm');
+            const formData = new FormData(form);
+            
+            fetch('/admin/doktor-ekle', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Hata: ' + data.message);
+                }
+            });
+        }
+
+        function doktorSil(id) {
+            if (confirm('Bu doktoru silmek istediğinize emin misiniz?')) {
+                fetch(`/admin/doktor-sil/${id}`, {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Hata: ' + data.message);
+                    }
+                });
+            }
+        }
+
+        // Diğer işlevler benzer şekilde...
+    </script>
+</body>
+</html> 

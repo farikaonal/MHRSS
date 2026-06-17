@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MHRS - Doktor Paneli</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #3498db;
+            --secondary-blue: #2980b9;
+            --primary-orange: #f39c12;
+            --secondary-orange: #e67e22;
+            --light-blue: #ebf5fb;
+            --light-orange: #fef5e7;
+            --success-green: #27ae60;
+            --dark-green: #219a52;
+        }
+
+        body {
+            background: 
+                linear-gradient(45deg, var(--primary-orange) 0%, var(--light-orange) 35%,
+                var(--light-blue) 65%, var(--primary-blue) 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.1;
+            background: 
+                radial-gradient(circle at 100% 0%, var(--primary-orange) 0%, transparent 50%),
+                radial-gradient(circle at 0% 100%, var(--primary-blue) 0%, transparent 50%);
+            z-index: -1;
+        }
+        
+        .navbar {
+            background: linear-gradient(to right, var(--primary-blue), var(--primary-orange)) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .container.content-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(52, 152, 219, 0.1);
+            padding: 2rem;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container.content-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary-orange), var(--primary-blue));
+        }
+        
+        .table {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(52, 152, 219, 0.05);
+        }
+        
+        .table thead {
+            background: linear-gradient(to right, var(--primary-orange), var(--primary-blue));
+            color: white;
+        }
+        
+        .table thead th {
+            border-bottom: none;
+            padding: 1rem;
+            font-weight: 500;
+        }
+        
+        .table tbody tr:hover {
+            background: linear-gradient(to right, 
+                rgba(243, 156, 18, 0.05), 
+                rgba(52, 152, 219, 0.05));
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-success {
+            background: linear-gradient(to right, var(--success-green), var(--dark-green));
+            border: none;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(to right, var(--dark-green), var(--success-green));
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.2);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(to right, var(--primary-orange), var(--secondary-orange));
+            border: none;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: linear-gradient(to right, var(--secondary-orange), var(--primary-orange));
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.2);
+            color: white;
+        }
+        
+        .alert-info {
+            background: linear-gradient(to right, 
+                rgba(243, 156, 18, 0.05), 
+                rgba(52, 152, 219, 0.05));
+            border: none;
+            border-radius: 10px;
+            color: var(--primary-blue);
+            padding: 1.5rem;
+            border-left: 4px solid var(--primary-orange);
+        }
+        
+        .nav-link {
+            color: white !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            margin: 0 0.2rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        
+        .nav-link:hover::after {
+            width: 80%;
+        }
+        
+        .nav-link:hover {
+            transform: translateY(-1px);
+        }
+        
+        h2 {
+            color: var(--primary-blue);
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            position: relative;
+            display: inline-block;
+            background: linear-gradient(to right, var(--primary-orange), var(--primary-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .navbar-brand {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .navbar-brand::before {
+            content: '●';
+            position: absolute;
+            left: 0;
+            color: var(--light-orange);
+            font-size: 1.2em;
+        }
+        
+        @media (max-width: 768px) {
+            .container.content-container {
+                margin-top: 1rem;
+                padding: 1rem;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+
+        .btn-iptal {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+            color: white;
+            border: none;
+            cursor: default;
+            opacity: 0.8;
+        }
+        .btn-iptal:hover {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+            color: white;
+            opacity: 0.8;
+        }
+        .btn-tamamlandi {
+            background: linear-gradient(45deg, #28a745, #218838);
+            color: white;
+            cursor: default;
+            opacity: 0.8;
+        }
+        .btn-tamamlandi:hover {
+            background: linear-gradient(45deg, #28a745, #218838);
+            color: white;
+            opacity: 0.8;
+        }
+        .btn-bekleyen {
+            background: linear-gradient(45deg, #ffc107, #e0a800);
+            color: black;
+        }
+        .btn-planlandi {
+            background: linear-gradient(45deg, #17a2b8, #138496);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">MHRS Doktor Paneli</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('doktor_takvim') }}">Takvimim</a>
+                    </li>
+                    <li class="nav-item">
+                        <button class="btn btn-outline-light ms-2" data-bs-toggle="modal" data-bs-target="#sifreDegistirModal">Şifre Değiştir</button>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('cikis') }}">Çıkış</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Şifre Değiştir Modal -->
+    <div class="modal fade" id="sifreDegistirModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Şifre Değiştir</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form id="sifreDegistirForm">
+              <div class="mb-3">
+                <label class="form-label">Mevcut Şifre</label>
+                <input type="password" class="form-control" name="mevcut_sifre" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Yeni Şifre</label>
+                <input type="password" class="form-control" name="yeni_sifre" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Yeni Şifre (Tekrar)</label>
+                <input type="password" class="form-control" name="yeni_sifre_tekrar" required>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+            <button type="button" class="btn btn-primary" onclick="doktorSifreDegistir()">Kaydet</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container content-container">
+        <h2>Randevularım</h2>
+        {% if randevular %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Saat</th>
+                        <th>Hasta</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for randevu in randevular %}
+                    <tr>
+                        <td>{{ randevu.tarih }}</td>
+                        <td>{{ randevu.saat }}</td>
+                        <td>{{ randevu.hasta }}</td>
+                        <td>
+                            {% if randevu.durum == 'İptal Edildi' %}
+                                <span class="btn btn-sm btn-iptal">İptal Edildi</span>
+                            {% elif randevu.durum == 'Tamamlandı' %}
+                                <span class="btn btn-sm btn-tamamlandi">Tamamlandı</span>
+                            {% elif randevu.durum == 'Bekleyen' %}
+                                <span class="btn btn-sm btn-bekleyen">Bekleyen</span>
+                            {% else %}
+                                <span class="btn btn-sm btn-planlandi">Planlandı</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if randevu.durum not in ['İptal Edildi', 'Tamamlandı'] %}
+                                <div class="btn-group">
+                                    <a href="javascript:void(0);" 
+                                       onclick="randevuIptal(this, {{ randevu.id }})"
+                                       class="btn btn-sm btn-danger">
+                                        İptal Et
+                                    </a>
+                                    {% if randevu.durum == 'Bekleyen' %}
+                                        <a href="{{ url_for('randevu_tamamla', randevu_id=randevu.id) }}" 
+                                           class="btn btn-sm btn-success"
+                                           onclick="return confirm('Randevuyu tamamlamak istediğinize emin misiniz?')">
+                                            Tamamla
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            Henüz randevunuz bulunmamaktadır.
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function randevuIptal(element, randevuId) {
+            if (confirm('Randevuyu iptal etmek istediğinize emin misiniz?')) {
+                // İptal isteğini sunucuya gönder
+                fetch(`/randevu-iptal/${randevuId}`)
+                    .then(response => {
+                        if (response.ok) {
+                            // Butonun bulunduğu satırı bul
+                            const row = element.closest('tr');
+                            // Durum hücresini güncelle
+                            const durumHucresi = row.querySelector('td:nth-child(4)');
+                            durumHucresi.innerHTML = '<span class="btn btn-sm btn-iptal">İptal Edildi</span>';
+                            // İşlemler hücresini temizle
+                            const islemlerHucresi = row.querySelector('td:last-child');
+                            islemlerHucresi.innerHTML = '';
+                        } else {
+                            alert('Randevu iptal edilirken bir hata oluştu!');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Hata:', error);
+                        alert('Randevu iptal edilirken bir hata oluştu!');
+                    });
+            }
+            return false;
+        }
+
+        function doktorSifreDegistir() {
+            const form = document.getElementById('sifreDegistirForm');
+            const formData = new FormData(form);
+            if (formData.get('yeni_sifre') !== formData.get('yeni_sifre_tekrar')) {
+                alert('Yeni şifreler eşleşmiyor!');
+                return;
+            }
+            fetch('/doktor/sifre-degistir', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Şifreniz başarıyla güncellendi!');
+                    form.reset();
+                    var modal = bootstrap.Modal.getInstance(document.getElementById('sifreDegistirModal'));
+                    modal.hide();
+                } else {
+                    alert('Hata: ' + data.message);
+                }
+            });
+        }
+    </script>
+</body>
+</html> 

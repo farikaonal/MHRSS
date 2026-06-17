@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MHRS - Hastane Paneli</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .navbar {
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+        }
+        .card {
+            margin-bottom: 20px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        .btn-group-vertical {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">{{ hastane.ad }} - Hastane Yönetim Paneli</a>
+            <div class="d-flex">
+                <a href="{{ url_for('cikis') }}" class="btn btn-outline-light">Çıkış</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Sol Menü -->
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Menü</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="btn-group-vertical">
+                            <button class="btn btn-outline-primary mb-2" onclick="tabGoster('doktorlar')">
+                                <i class="bi bi-person-badge"></i> Doktorlar
+                            </button>
+                            <button class="btn btn-outline-primary mb-2" onclick="tabGoster('randevular')">
+                                <i class="bi bi-calendar-check"></i> Randevular
+                            </button>
+                            <button class="btn btn-outline-primary" onclick="tabGoster('bolumler')">
+                                <i class="bi bi-list-check"></i> Bölümler
+                            </button>
+                            <button class="btn btn-outline-primary" onclick="tabGoster('ayarlar')">
+                                <i class="bi bi-gear"></i> Ayarlar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ İçerik -->
+            <div class="col-md-9">
+                <!-- Doktorlar Tab -->
+                <div id="doktorlar" class="tab-icerik">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Doktorlar</h5>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#doktorEkleModal">
+                                <i class="bi bi-plus"></i> Yeni Doktor
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Ad Soyad</th>
+                                        <th>Kullanıcı Adı</th>
+                                        <th>Geçici Şifre</th>
+                                        <th>Bölüm</th>
+                                        <th>Durum</th>
+                                        <th>İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for doktor in doktorlar %}
+                                    <tr>
+                                        <td>{{ doktor.ad }} {{ doktor.soyad }}</td>
+                                        <td>{{ doktor.kullanici_adi }}</td>
+                                        <td>{% if doktor.sifre == '123456' %}123456{% else %}Değiştirildi{% endif %}</td>
+                                        <td>{{ doktor.bolum }}</td>
+                                        <td>
+                                            <span class="badge {% if doktor.aktif %}bg-success{% else %}bg-danger{% endif %}">
+                                                {{ 'Aktif' if doktor.aktif else 'Pasif' }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-warning" onclick="doktorDuzenle({{ doktor.id }})">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" onclick="doktorSil({{ doktor.id }})">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Randevular Tab -->
+                <div id="randevular" class="tab-icerik" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Randevular</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Tarih</th>
+                                        <th>Saat</th>
+                                        <th>Hasta</th>
+                                        <th>Doktor</th>
+                                        <th>Durum</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for randevu in randevular %}
+                                    <tr>
+                                        <td>{{ randevu.tarih }}</td>
+                                        <td>{{ randevu.saat }}</td>
+                                        <td>{{ randevu.hasta }}</td>
+                                        <td>{{ randevu.doktor }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ randevu.durum_renk }}">
+                                                {{ randevu.durum }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bölümler Tab -->
+                <div id="bolumler" class="tab-icerik" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Bölümler</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                {% for bolum in bolumler %}
+                                <div class="col-md-4 mb-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">{{ bolum.ad }}</h6>
+                                            <p class="card-text">
+                                                Doktor Sayısı: {{ bolum.doktor_sayisi }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ayarlar Tab -->
+                <div id="ayarlar" class="tab-icerik" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Hastane Bilgileri</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Hastane Adı:</label>
+                                        <p>{{ hastane.ad }}</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Hastane Kodu:</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" value="{{ hastane.hastane_kodu }}" readonly>
+                                            <button class="btn btn-outline-primary" onclick="kopyala('{{ hastane.hastane_kodu }}')">
+                                                <i class="bi bi-clipboard"></i>
+                                            </button>
+                                        </div>
+                                        <small class="text-muted">Bu kod ile giriş yapabilirsiniz.</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-title">Şifre Değiştir</h6>
+                                            <form id="sifreDegistirForm">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Mevcut Şifre</label>
+                                                    <input type="password" class="form-control" name="mevcut_sifre" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Yeni Şifre</label>
+                                                    <input type="password" class="form-control" name="yeni_sifre" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Yeni Şifre (Tekrar)</label>
+                                                    <input type="password" class="form-control" name="yeni_sifre_tekrar" required>
+                                                </div>
+                                                <button type="button" class="btn btn-primary" onclick="sifreDegistir()">
+                                                    Şifreyi Güncelle
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doktor Ekleme Modal -->
+    <div class="modal fade" id="doktorEkleModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Yeni Doktor Ekle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="doktorEkleForm">
+                        <div class="mb-3">
+                            <label class="form-label">Ad</label>
+                            <input type="text" class="form-control" name="ad" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Soyad</label>
+                            <input type="text" class="form-control" name="soyad" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Bölüm</label>
+                            <select class="form-select" name="bolum_id" required>
+                                {% for bolum in bolumler %}
+                                <option value="{{ bolum.id }}">{{ bolum.ad }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">E-posta</label>
+                            <input type="email" class="form-control" name="email" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary" onclick="doktorEkle()">Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doktor Düzenle Modal -->
+    <div class="modal fade" id="doktorDuzenleModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Doktoru Düzenle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="doktorDuzenleForm">
+                        <input type="hidden" name="doktor_id" id="duzenle_doktor_id">
+                        <div class="mb-3">
+                            <label class="form-label">Ad</label>
+                            <input type="text" class="form-control" name="ad" id="duzenle_ad" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Soyad</label>
+                            <input type="text" class="form-control" name="soyad" id="duzenle_soyad" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Bölüm</label>
+                            <select class="form-select" name="bolum_id" id="duzenle_bolum_id" required>
+                                {% for bolum in bolumler %}
+                                <option value="{{ bolum.id }}">{{ bolum.ad }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">E-posta</label>
+                            <input type="email" class="form-control" name="email" id="duzenle_email" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary" onclick="doktorGuncelle()">Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function tabGoster(tabId) {
+            // Tüm tabları gizle
+            document.querySelectorAll('.tab-icerik').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            
+            // Seçilen tabı göster
+            document.getElementById(tabId).style.display = 'block';
+        }
+
+        function doktorEkle() {
+            const form = document.getElementById('doktorEkleForm');
+            const formData = new FormData(form);
+            
+            fetch('/hastane/doktor-ekle', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Hata: ' + data.message);
+                }
+            });
+        }
+
+        function doktorDuzenle(id) {
+            // Doktor bilgilerini çek ve modalı doldur
+            fetch(`/hastane/doktor/${id}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('duzenle_doktor_id').value = data.doktor.id;
+                        document.getElementById('duzenle_ad').value = data.doktor.ad;
+                        document.getElementById('duzenle_soyad').value = data.doktor.soyad;
+                        document.getElementById('duzenle_bolum_id').value = data.doktor.bolum_id;
+                        document.getElementById('duzenle_email').value = data.doktor.email;
+                        var modal = new bootstrap.Modal(document.getElementById('doktorDuzenleModal'));
+                        modal.show();
+                    } else {
+                        alert('Hata: ' + data.message);
+                    }
+                });
+        }
+
+        function doktorGuncelle() {
+            const form = document.getElementById('doktorDuzenleForm');
+            const formData = new FormData(form);
+            const doktor_id = formData.get('doktor_id');
+            fetch(`/hastane/doktor-duzenle/${doktor_id}`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Hata: ' + data.message);
+                }
+            });
+        }
+
+        function doktorSil(id) {
+            if (confirm('Bu doktoru silmek istediğinize emin misiniz?')) {
+                fetch(`/hastane/doktor-sil/${id}`, {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Hata: ' + data.message);
+                    }
+                });
+            }
+        }
+
+        function kopyala(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Kopyalandı!');
+            });
+        }
+
+        function sifreDegistir() {
+            const form = document.getElementById('sifreDegistirForm');
+            const formData = new FormData(form);
+            
+            if (formData.get('yeni_sifre') !== formData.get('yeni_sifre_tekrar')) {
+                alert('Yeni şifreler eşleşmiyor!');
+                return;
+            }
+            
+            fetch('/hastane/sifre-degistir', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Şifreniz başarıyla güncellendi!');
+                    form.reset();
+                } else {
+                    alert('Hata: ' + data.message);
+                }
+            });
+        }
+
+        // Sayfa yüklendiğinde doktorlar tabını göster
+        document.addEventListener('DOMContentLoaded', function() {
+            tabGoster('doktorlar');
+        });
+    </script>
+</body>
+</html> 

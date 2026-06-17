@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MHRS - Randevu Al</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">MHRS Randevu Al</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('hasta_panel') }}">Randevularım</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('cikis') }}">Çıkış</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="card">
+            <div class="card-header">
+                <h3>Randevu Al</h3>
+            </div>
+            <div class="card-body">
+                {% with messages = get_flashed_messages() %}
+                  {% if messages %}
+                    {% for message in messages %}
+                      <div class="alert alert-warning mt-2">{{ message }}</div>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
+                <form method="POST" id="randevuForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="sehir" class="form-label">Şehir</label>
+                            <select class="form-select" id="sehir" name="sehir_id" required>
+                                <option value="">Şehir Seçin</option>
+                                {% for sehir in sehirler %}
+                                <option value="{{ sehir.id }}">{{ sehir.ad }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="hastane" class="form-label">Hastane</label>
+                            <select class="form-select" id="hastane" name="hastane_id" required disabled>
+                                <option value="">Önce Şehir Seçin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="bolum" class="form-label">Bölüm</label>
+                            <select class="form-select" id="bolum" name="bolum_id" required disabled>
+                                <option value="">Önce Hastane Seçin</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="doktor" class="form-label">Doktor</label>
+                            <select class="form-select" id="doktor" name="doktor_id" required disabled>
+                                <option value="">Önce Bölüm Seçin</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="tarih" class="form-label">Tarih</label>
+                            <input type="date" class="form-control" id="tarih" name="tarih" 
+                                   min="{{ today }}" required onchange="checkWeekend(this)">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="saat" class="form-label">Saat</label>
+                            <select class="form-select" id="saat" name="saat" required>
+                                <option value="">Saat Seçin</option>
+                                <option value="09:00">09:00</option>
+                                <option value="09:30">09:30</option>
+                                <option value="10:00">10:00</option>
+                                <option value="10:30">10:30</option>
+                                <option value="11:00">11:00</option>
+                                <option value="11:30">11:30</option>
+                                <option value="13:00">13:00</option>
+                                <option value="13:30">13:30</option>
+                                <option value="14:00">14:00</option>
+                                <option value="14:30">14:30</option>
+                                <option value="15:00">15:00</option>
+                                <option value="15:30">15:30</option>
+                                <option value="16:00">16:00</option>
+                                <option value="16:30">16:30</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Randevu Al</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sehir').addEventListener('change', function() {
+            const sehirId = this.value;
+            const hastaneSelect = document.getElementById('hastane');
+            const bolumSelect = document.getElementById('bolum');
+            const doktorSelect = document.getElementById('doktor');
+            
+            if (sehirId) {
+                fetch(`/api/hastaneler/${sehirId}`)
+                    .then(response => response.json())
+                    .then(hastaneler => {
+                        hastaneSelect.innerHTML = '<option value="">Hastane Seçin</option>';
+                        hastaneler.forEach(hastane => {
+                            hastaneSelect.innerHTML += `<option value="${hastane.id}">${hastane.ad}</option>`;
+                        });
+                        hastaneSelect.disabled = false;
+                    });
+            } else {
+                hastaneSelect.innerHTML = '<option value="">Önce Şehir Seçin</option>';
+                hastaneSelect.disabled = true;
+                bolumSelect.innerHTML = '<option value="">Önce Hastane Seçin</option>';
+                bolumSelect.disabled = true;
+                doktorSelect.innerHTML = '<option value="">Önce Bölüm Seçin</option>';
+                doktorSelect.disabled = true;
+            }
+        });
+
+        document.getElementById('hastane').addEventListener('change', function() {
+            const hastaneId = this.value;
+            const bolumSelect = document.getElementById('bolum');
+            const doktorSelect = document.getElementById('doktor');
+            
+            if (hastaneId) {
+                fetch(`/api/bolumler/${hastaneId}`)
+                    .then(response => response.json())
+                    .then(bolumler => {
+                        bolumSelect.innerHTML = '<option value="">Bölüm Seçin</option>';
+                        bolumler.forEach(bolum => {
+                            bolumSelect.innerHTML += `<option value="${bolum.id}">${bolum.ad}</option>`;
+                        });
+                        bolumSelect.disabled = false;
+                    });
+            } else {
+                bolumSelect.innerHTML = '<option value="">Önce Hastane Seçin</option>';
+                bolumSelect.disabled = true;
+                doktorSelect.innerHTML = '<option value="">Önce Bölüm Seçin</option>';
+                doktorSelect.disabled = true;
+            }
+        });
+
+        document.getElementById('bolum').addEventListener('change', function() {
+            const hastaneId = document.getElementById('hastane').value;
+            const bolumId = this.value;
+            const doktorSelect = document.getElementById('doktor');
+            
+            if (bolumId) {
+                fetch(`/api/doktorlar/${hastaneId}/${bolumId}`)
+                    .then(response => response.json())
+                    .then(doktorlar => {
+                        doktorSelect.innerHTML = '<option value="">Doktor Seçin</option>';
+                        doktorlar.forEach(doktor => {
+                            doktorSelect.innerHTML += `<option value="${doktor.id}">${doktor.ad}</option>`;
+                        });
+                        doktorSelect.disabled = false;
+                    });
+            } else {
+                doktorSelect.innerHTML = '<option value="">Önce Bölüm Seçin</option>';
+                doktorSelect.disabled = true;
+            }
+        });
+
+        function checkWeekend(input) {
+            var date = new Date(input.value);
+            var day = date.getDay();
+            
+            // 0 = Pazar, 6 = Cumartesi
+            if(day === 0 || day === 6) {
+                alert('Hafta sonu randevu alınamaz. Lütfen hafta içi bir gün seçin.');
+                input.value = '';
+            }
+        }
+
+        // Sayfa yüklendiğinde çalışacak kod
+        document.addEventListener('DOMContentLoaded', function() {
+            var dateInput = document.getElementById('tarih');
+            
+            // Hafta sonlarını devre dışı bırak
+            dateInput.addEventListener('input', function(e) {
+                var date = new Date(this.value);
+                var day = date.getDay();
+                
+                if(day === 0 || day === 6) {
+                    this.value = '';
+                    alert('Hafta sonu randevu alınamaz. Lütfen hafta içi bir gün seçin.');
+                }
+            });
+        });
+
+        // Doktor seçildiğinde müsait olmayan günleri getir
+        document.getElementById('doktor').addEventListener('change', function() {
+            const doktorId = this.value;
+            if (!doktorId) return;
+
+            // Müsait olmayan günleri getir
+            fetch(`/api/musait-olmayan-gunler/${doktorId}`)
+                .then(response => response.json())
+                .then(musaitOlmayanGunler => {
+                    // Tarih seçiciyi güncelle
+                    flatpickr("#tarih", {
+                        locale: "tr",
+                        dateFormat: "Y-m-d",
+                        minDate: "today",
+                        disable: [
+                            function(date) {
+                                // Hafta sonlarını devre dışı bırak
+                                if (date.getDay() === 0 || date.getDay() === 6) return true;
+                                
+                                // Müsait olmayan günleri devre dışı bırak
+                                const dateStr = date.toISOString().split('T')[0];
+                                return musaitOlmayanGunler.includes(dateStr);
+                            }
+                        ]
+                    });
+                });
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const doktorSelect = document.getElementById('doktor');
+            const tarihInput = document.getElementById('tarih');
+            let musaitOlmayanGunler = [];
+
+            doktorSelect.addEventListener('change', function() {
+                const doktorId = this.value;
+                if (doktorId) {
+                    // Doktorun müsait olmayan günlerini getir
+                    fetch(`/api/musait-olmayan-gunler/${doktorId}`)
+                        .then(response => response.json())
+                        .then(gunler => {
+                            musaitOlmayanGunler = gunler;
+                            // Tarih seçiciyi güncelle
+                            tarihInput.value = '';
+                        });
+                }
+            });
+
+            tarihInput.addEventListener('input', function() {
+                const secilenTarih = this.value;
+                if (musaitOlmayanGunler.includes(secilenTarih)) {
+                    alert('Seçtiğiniz tarihte doktor müsait değil. Lütfen başka bir tarih seçin.');
+                    this.value = '';
+                }
+            });
+        });
+    </script>
+</body>
+</html> 

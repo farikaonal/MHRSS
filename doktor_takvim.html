@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MHRS - Doktor Takvimi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        :root {
+            --primary-blue: #3498db;
+            --secondary-blue: #2980b9;
+            --primary-orange: #f39c12;
+            --secondary-orange: #e67e22;
+            --light-blue: #ebf5fb;
+            --light-orange: #fef5e7;
+        }
+
+        body {
+            background: 
+                linear-gradient(45deg, var(--primary-orange) 0%, var(--light-orange) 35%,
+                var(--light-blue) 65%, var(--primary-blue) 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0.1;
+            background: 
+                radial-gradient(circle at 100% 0%, var(--primary-orange) 0%, transparent 50%),
+                radial-gradient(circle at 0% 100%, var(--primary-blue) 0%, transparent 50%);
+            z-index: -1;
+        }
+        
+        .navbar {
+            background: linear-gradient(to right, var(--primary-blue), var(--primary-orange)) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .container.content-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(52, 152, 219, 0.1);
+            padding: 2rem;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container.content-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary-orange), var(--primary-blue));
+        }
+
+        .nav-link {
+            color: white !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            margin: 0 0.2rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-1px);
+        }
+        
+        h2 {
+            color: var(--primary-blue);
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            position: relative;
+            display: inline-block;
+            background: linear-gradient(to right, var(--primary-orange), var(--primary-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .musait-olmayan-gun {
+            background: linear-gradient(to right, rgba(243, 156, 18, 0.1), rgba(52, 152, 219, 0.1));
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(52, 152, 219, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .musait-olmayan-gun .tarih {
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+
+        .musait-olmayan-gun .aciklama {
+            color: #666;
+            margin: 0.5rem 0;
+        }
+
+        .btn-sil {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-sil:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.2);
+        }
+
+        .form-control {
+            border-radius: 10px;
+            border: 1px solid rgba(52, 152, 219, 0.2);
+            padding: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+
+        .btn-ekle {
+            background: linear-gradient(to right, var(--primary-blue), var(--secondary-blue));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-ekle:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.2);
+        }
+
+        .alert {
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: none;
+        }
+
+        .alert-success {
+            background: linear-gradient(to right, rgba(39, 174, 96, 0.1), rgba(46, 204, 113, 0.1));
+            color: #27ae60;
+            border-left: 4px solid #27ae60;
+        }
+
+        .alert-danger {
+            background: linear-gradient(to right, rgba(231, 76, 60, 0.1), rgba(192, 57, 43, 0.1));
+            color: #e74c3c;
+            border-left: 4px solid #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">MHRS Doktor Takvimi</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('doktor_panel') }}">Randevularım</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('cikis') }}">Çıkış</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container content-container">
+        <h2>Müsait Olmadığım Günler</h2>
+        
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <form id="musaitOlmayanGunForm" class="row g-3">
+                    <div class="col-md-4">
+                        <input type="text" class="form-control" id="tarih" placeholder="Tarih Seçin" required>
+                    </div>
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" id="aciklama" placeholder="Açıklama (Opsiyonel)">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-ekle w-100">Ekle</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="musaitOlmayanGunlerListesi">
+            {% for gun in musait_olmayan_gunler %}
+            <div class="musait-olmayan-gun" data-tarih="{{ gun.tarih }}">
+                <div>
+                    <div class="tarih">{{ gun.tarih }}</div>
+                    <div class="aciklama">{{ gun.aciklama or 'Açıklama yok' }}</div>
+                </div>
+                <button class="btn-sil" onclick="musaitOlmayanGunSil('{{ gun.tarih }}')">Sil</button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/tr.js"></script>
+    <script>
+        // Tarih seçici ayarları
+        flatpickr("#tarih", {
+            locale: "tr",
+            dateFormat: "Y-m-d",
+            minDate: "today",
+            disable: [
+                function(date) {
+                    return (date.getDay() === 0 || date.getDay() === 6);
+                }
+            ]
+        });
+
+        // Müsait olmayan gün ekleme
+        document.getElementById('musaitOlmayanGunForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const tarih = document.getElementById('tarih').value;
+            const aciklama = document.getElementById('aciklama').value;
+            
+            const formData = new FormData();
+            formData.append('tarih', tarih);
+            formData.append('aciklama', aciklama);
+            
+            fetch('/musait-olmayan-gun-ekle', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Yeni günü listeye ekle
+                    const yeniGun = document.createElement('div');
+                    yeniGun.className = 'musait-olmayan-gun';
+                    yeniGun.dataset.tarih = tarih;
+                    yeniGun.innerHTML = `
+                        <div>
+                            <div class="tarih">${tarih}</div>
+                            <div class="aciklama">${aciklama || 'Açıklama yok'}</div>
+                        </div>
+                        <button class="btn-sil" onclick="musaitOlmayanGunSil('${tarih}')">Sil</button>
+                    `;
+                    document.getElementById('musaitOlmayanGunlerListesi').appendChild(yeniGun);
+                    
+                    // Formu temizle
+                    document.getElementById('tarih').value = '';
+                    document.getElementById('aciklama').value = '';
+                    
+                    showAlert('success', data.message);
+                } else {
+                    showAlert('danger', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Hata:', error);
+                showAlert('danger', 'Bir hata oluştu!');
+            });
+        });
+
+        // Müsait olmayan gün silme
+        function musaitOlmayanGunSil(tarih) {
+            if (!confirm('Bu günü silmek istediğinize emin misiniz?')) {
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('tarih', tarih);
+            
+            fetch('/musait-olmayan-gun-sil', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Günü listeden kaldır
+                    const gun = document.querySelector(`.musait-olmayan-gun[data-tarih="${tarih}"]`);
+                    gun.remove();
+                    showAlert('success', data.message);
+                } else {
+                    showAlert('danger', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Hata:', error);
+                showAlert('danger', 'Bir hata oluştu!');
+            });
+        }
+
+        // Uyarı mesajı gösterme
+        function showAlert(type, message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            const container = document.querySelector('.content-container');
+            container.insertBefore(alertDiv, container.firstChild);
+            
+            // 3 saniye sonra uyarıyı kaldır
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html> 
